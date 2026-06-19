@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대학생 일정 어시스턴트</title>
+    <style>
+        :root {
+            --primary-color: #FF8DA1; /* 차분하고 귀여운 핑크 */
+            --secondary-color: #74B9FF; /* 부드러운 파스텔 블루 */
+            --bg-color: #FFF9F9; /* 연한 핑크빛 도는 부드러운 배경 */
+            --box-bg: #FFFFFF;
+            --text-main: #2D3436;
+            --text-sub: #636E72;
+            --border-color: #FFEAA7; /* 귀여운 연노랑 테두리 */
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .card {
+            background-color: var(--box-bg);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 8px 16px rgba(255, 141, 161, 0.1);
+            margin-bottom: 20px;
+            border: 2px solid var(--border-color);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #4A4A4A;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #F1F2F6;
+            border-radius: 14px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(255, 141, 161, 0.2);
+        }
+        button:hover {
+            background-color: #FF768E;
+            transform: scale(1.01);
+        }
+        button:active {
+            transform: scale(0.99);
+        }
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .task-item {
+            border: 2px solid #F1F2F6;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 12px;
+            background-color: var(--box-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+        .task-item.due-today {
+            border: 2px dashed var(--primary-color);
+            background-color: #FFF5F5;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 141, 161, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 141, 161, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 141, 161, 0); }
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .task-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .badges {
+            display: flex;
+            gap: 5px;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .badge-red { background-color: #FFEAA7; color: #D63031; }
+        .badge-yellow { background-color: #FFEAA7; color: #E17055; }
+        .badge-green { background-color: #E3FAF2; color: #00B894; }
+        .badge-today { background-color: var(--primary-color); color: white; }
+        
+        .template-box {
+            background-color: #F9F9F9;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            display: none;
+            border: 1px solid #DFE4EA;
+            line-height: 1.4;
+        }
+        .template-box.active {
+            display: block;
+        }
+        .btn-small {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 6px 12px;
+            width: auto;
+            font-size: 0.8rem;
+            border-radius: 10px;
+            box-shadow: none;
+        }
+        .btn-small:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .task-controls {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 10px;
+            width: auto;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: none;
+        }
+        .btn-edit { background-color: var(--secondary-color); }
+        .btn-edit:hover { background-color: #0984E3; }
+        .btn-delete { background-color: #FAB1A0; }
+        .btn-delete:hover { background-color: #E17055; }
+
+        #top-task {
+            background-color: #FFF0F2;
+            border: 2px solid var(--primary-color);
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #D63031;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ 대학생 일정 관리 메이트 ✨</h1>
+
+    <div id="top-task"></div>
+
+    <div class="card">
+        <div class="form-group">
+            <label>⭐ 할 일 이름</label>
+            <input type="text" id="taskName" placeholder="예: 데이터베이스 기말 과제 제출">
+        </div>
+        <div class="form-group">
+            <label>🏷️ 카테고리</label>
+            <select id="taskCategory">
+                <option value="과제">📝 과제</option>
+                <option value="시험">✍️ 시험 공부</option>
+                <option value="과외">🧑‍🏫 과외</option>
+                <option value="알바">💼 알바</option>
+                <option value="기타">🎈 기타</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>⏰ 마감일시</label>
+            <input type="datetime-local" id="taskDeadline">
+        </div>
+        <div class="form-group">
+            <label>🔥 중요도</label>
+            <select id="taskImportance">
+                <option value="3">🔴 상 (매우 중요)</option>
+                <option value="2">🟡 중 (보통)</option>
+                <option value="1">🟢 하 (여유 있음)</option>
+            </select>
+        </div>
+        <button id="submitBtn" onclick="saveTask()">✨ 할 일 추가 및 추천받기 ✨</button>
+    </div>
+
+    <ul class="task-list" id="taskList">
+        <!-- 할 일 목록이 여기에 추가됩니다 -->
+    </ul>
+</div>
+
+<script>
+    let tasks = [];
+    let editId = null;
+
+    const templates = {
+        "과제": "안녕하세요 교수님, [과목명] 수강 중인 [학과] [학번] [이름]입니다. 다름이 아니라 이번 과제와 관련하여 한 가지 여쭙고 싶은 점이 있어 연락드렸습니다. [질문 내용]. 바쁘신 중에 확인해주셔서 감사합니다.",
+        "시험": "시험 공부에 집중할 시간입니다! 불필요한 알림을 끄고 스마트폰은 잠시 멀리 두세요.",
+        "과외": "안녕하세요 학부모님, [학생이름] 과외 교사입니다. 다름이 아니라 제 대학교 시험 일정으로 인해 이번 주 [기존요일] 수업을 [변경요일]로 조금 조정할 수 있을지 여쭙고자 연락드렸습니다. 편하신 시간 말씀해주시면 맞춰서 진행하겠습니다.",
+        "알바": "점장님, 안녕하세요. [이름]입니다. 다름이 아니라 제가 [날짜]에 학교 필수 일정이 생겨서 출근이 어려울 것 같습니다. 혹시 해당 일자에 대타를 구하거나 일정을 조정할 수 있을지 여쭤봅니다. 미리 말씀드리지 못해 죄송합니다.",
+        "기타": "스스로 세운 계획을 멋지게 달성해 보세요!"
+    };
+
+    function saveTask() {
+        const name = document.getElementById('taskName').value;
+        const category = document.getElementById('taskCategory').value;
+        const deadline = document.getElementById('taskDeadline').value;
+        const importance = parseInt(document.getElementById('taskImportance').value);
+
+        if (!name || !deadline) {
+            alert("할 일 이름과 마감일을 모두 채워주세요!");
+            return;
+        }
+
+        if (editId !== null) {
+            const task = tasks.find(t => t.id === editId);
+            if (task) {
+                task.name = name;
+                task.category = category;
+                task.deadline = new Date(deadline);
+                task.importance = importance;
+            }
+            editId = null;
+            document.getElementById('submitBtn').innerText = "✨ 할 일 추가 및 추천받기 ✨";
+        } else {
+            const task = {
+                id: Date.now(),
+                name,
+                category,
+                deadline: new Date(deadline),
+                importance
+            };
+            tasks.push(task);
+        }
+
+        renderTasks();
+        
+        document.getElementById('taskName').value = '';
+        document.getElementById('taskDeadline').value = '';
+    }
+
+    function calculateScore(task) {
+        const now = new Date();
+        const timeDiff = task.deadline - now;
+        const hoursLeft = timeDiff / (1000 * 60 * 60);
+        
+        if (hoursLeft < 0) return 1000;
+
+        let timeScore = 100 / (hoursLeft > 0 ? hoursLeft : 0.1); 
+        let importanceScore = task.importance * 20;
+
+        return timeScore + importanceScore;
+    }
+
+    function isToday(date) {
+        const today = new Date();
+        return date.getDate() === today.getDate() &&
+               date.getMonth() === today.getMonth() &&
+               date.getFullYear() === today.getFullYear();
+    }
+
+    function editTask(id) {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+        
+        document.getElementById('taskName').value = task.name;
+        document.getElementById('taskCategory').value = task.category;
+        
+        const localTarget = new Date(task.deadline.getTime() - task.deadline.getTimezoneOffset() * 60000);
+        document.getElementById('taskDeadline').value = localTarget.toISOString().slice(0, 16);
+        
+        document.getElementById('taskImportance').value = task.importance;
+        
+        document.getElementById('submitBtn').innerText = "✨ 일정 수정 완료하기 ✨";
+        editId = id;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteTask(id) {
+        if (confirm("정말 이 일정을 삭제할까요?")) {
+            tasks = tasks.filter(t => t.id !== id);
+            if (editId === id) {
+                editId = null;
+                document.getElementById('submitBtn').innerText = "✨ 할 일 추가 및 추천받기 ✨";
+                document.getElementById('taskName').value = '';
+                document.getElementById('taskDeadline').value = '';
+            }
+            renderTasks();
+        }
+    }
+
+    function toggleTemplate(id) {
+        const templateBox = document.getElementById(`template-${id}`);
+        templateBox.classList.toggle('active');
+    }
+
+    function copyTemplateText(category) {
+        const text = templates[category];
+        navigator.clipboard.writeText(text).then(() => {
+            alert("📋 멘트가 복사되었습니다! 필요한 곳에 붙여넣어 쓰세요.");
+        });
+    }
+
+    function renderTasks() {
+        const listElement = document.getElementById('taskList');
+        const topTaskElement = document.getElementById('top-task');
+        listElement.innerHTML = '';
+
+        tasks.sort((a, b) => calculateScore(b) - calculateScore(a));
+
+        if (tasks.length > 0) {
+            topTaskElement.style.display = 'block';
+            topTaskElement.innerHTML = `🚨 지금 당장 시작해야 할 1위: <strong>[${tasks[0].name}]</strong>`;
+        } else {
+            topTaskElement.style.display = 'none';
+        }
+
+        tasks.forEach((task, index) => {
+            const importanceText = task.importance === 3 ? "상" : task.importance === 2 ? "중" : "하";
+            const badgeClass = task.importance === 3 ? "badge-red" : task.importance === 2 ? "badge-yellow" : "badge-green";
+            const deadlineText = task.deadline.toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            
+            const dueToday = isToday(task.deadline);
+            const itemClass = dueToday ? 'task-item due-today' : 'task-item';
+
+            const li = document.createElement('li');
+            li.className = itemClass;
+            
+            let todayBadge = dueToday ? `<span class="badge badge-today">⏰ 오늘 마감</span>` : '';
+
+            li.innerHTML = `
+                <div class="task-header">
+                    <span class="task-title">${index + 1}. ${task.name}</span>
+                    <div class="badges">
+                        ${todayBadge}
+                        <span class="badge ${badgeClass}">중요도: ${importanceText}</span>
+                    </div>
+                </div>
+                <div style="color: var(--text-sub); font-size: 0.9rem;">
+                    📅 마감: ${deadlineText} | 🏷️ 분류: ${task.category}
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                    <button class="btn-small" onclick="toggleTemplate(${task.id})">💬 상황별 추천 멘트</button>
+                    <div class="task-controls">
+                        <button class="btn-action btn-edit" onclick="editTask(${task.id})">수정</button>
+                        <button class="btn-action btn-delete" onclick="deleteTask(${task.id})">삭제</button>
+                    </div>
+                </div>
+                <div id="template-${task.id}" class="template-box">
+                    <p style="margin-top:0;"><strong>[추천 멘트 템플릿]</strong></p>
+                    <p>${templates[task.category]}</p>
+                    <button class="btn-small" onclick="copyTemplateText('${task.category}')">📋 텍스트 복사</button>
+                </div>
+            `;
+            listElement.appendChild(li);
+        });
+    }
+</script>
+
+</body>
+</html>
